@@ -1,5 +1,4 @@
-import { User } from "../database/entities/users.js";
-import { dbConnect, dbDisconnect } from "../database/connections.js";
+import { User } from "../users/model.js";
 import { encriptar, comparar } from "../utils/encrypt.js";
 import { crearToken } from "../utils/jwt.js";
 

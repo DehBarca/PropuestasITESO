@@ -1,7 +1,8 @@
 import { request, response } from "express";
 
 import { validarToken, decodeToken } from "../utils/jwt.js";
-import { User } from "../database/entities/users.js"; // importa el modelo User
+import { User } from "../users/model.js";
+import Status from "../interfaces/Status.js";
 
 export const checkAuth = async (req, res, next) => {
   try {
@@ -11,8 +12,8 @@ export const checkAuth = async (req, res, next) => {
     if (!token) {
       if (url.includes("api")) {
         return res
-          .status(401)
-          .json({ status: 401, error: "Sin autorización." });
+          .status(Status.UNAUTHORIZED)
+          .json({ status: Status.UNAUTHORIZED, error: "Sin autorización." });
       } else {
         return res.redirect("/login.html");
       }
@@ -20,7 +21,9 @@ export const checkAuth = async (req, res, next) => {
 
     if (!validarToken(token)) {
       if (url.includes("api")) {
-        return res.status(401).json({ status: 401, error: "Token inválido." });
+        return res
+          .status(Status.UNAUTHORIZED)
+          .json({ status: Status.UNAUTHORIZED, error: "Token inválido." });
       } else {
         res.clearCookie("jwt");
         return res.redirect("/login.html");
@@ -40,6 +43,8 @@ export const checkAuth = async (req, res, next) => {
     next();
   } catch (error) {
     console.error("Error al validar las credenciales:", error);
-    res.status(500).json({ status: 500, error: error.message });
+    res
+      .status(Status.INTERNAL_ERROR)
+      .json({ status: Status.INTERNAL_ERROR, error: error.message });
   }
 };

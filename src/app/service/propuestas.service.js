@@ -1,5 +1,5 @@
-import Propuesta from "../database/entities/propuestas.js";
-import Interaction from "../database/entities/interactions.js";
+import Propuesta from "../propuestas/model.js";
+import Interaction from "../propuestas/interaction.model.js";
 import { decodeToken } from "../utils/jwt.js";
 
 class PropuestaService {

@@ -5,7 +5,7 @@ let searchTimeout = null;
 
 async function getCurrentUser() {
   try {
-    const res = await fetch("/api/user/me", { credentials: "include" });
+    const res = await fetch("/api/users/me", { credentials: "include" });
     const data = await res.json();
     if (data.success && data.user) {
       currentUser = data.user;
@@ -122,7 +122,7 @@ function addCardEventListeners(cardDiv, isAdmin) {
     const button = e.currentTarget;
     button.disabled = true;
     try {
-      const response = await fetch(`/api/propuesta/${button.dataset.id}/like`, {
+      const response = await fetch(`/api/propuestas/${button.dataset.id}/like`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -167,7 +167,7 @@ function addCardEventListeners(cardDiv, isAdmin) {
     button.disabled = true;
     try {
       const response = await fetch(
-        `/api/propuesta/${button.dataset.id}/dislike`,
+        `/api/propuestas/${button.dataset.id}/dislike`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -218,7 +218,7 @@ function addCardEventListeners(cardDiv, isAdmin) {
     const button = e.currentTarget;
     const propuestaId = button.dataset.id;
     try {
-      const response = await fetch(`/api/user/save/${propuestaId}`, {
+      const response = await fetch(`/api/users/save/${propuestaId}`, {
         method: "POST",
         credentials: "include",
       });
@@ -275,7 +275,7 @@ async function handleDelete(e) {
   const id = btn.dataset.id;
   if (confirm("¿Estás seguro de que quieres eliminar esta propuesta?")) {
     try {
-      const response = await fetch(`/api/propuesta/${id}`, {
+      const response = await fetch(`/api/propuestas/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -306,7 +306,7 @@ async function handleDelete(e) {
 
 async function cargarPropuestas(pagina = 1, searchTerm = "") {
   try {
-    let url = `/api/propuesta?page=${pagina}&limit=6&search=${encodeURIComponent(
+    let url = `/api/propuestas?page=${pagina}&limit=6&search=${encodeURIComponent(
       searchTerm
     )}`;
     if (currentUser && currentUser.id) {

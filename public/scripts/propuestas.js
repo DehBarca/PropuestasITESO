@@ -1,6 +1,6 @@
 async function cargarPropuestas() {
   try {
-    const response = await fetch("/api/propuesta", {
+    const response = await fetch("/api/propuestas", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -74,7 +74,7 @@ function crearCard(propuesta) {
 
 async function actualizarLikes(id, isLike) {
   try {
-    const response = await fetch(`/api/propuesta/${id}`, {
+    const response = await fetch(`/api/propuestas/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

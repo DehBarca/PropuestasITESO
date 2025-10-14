@@ -16,7 +16,7 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 
 async function getCurrentUser() {
   try {
-    const res = await fetch("/api/user/me", { credentials: "include" });
+    const res = await fetch("/api/users/me", { credentials: "include" });
     const data = await res.json();
     if (data.success && data.user) {
       return data.user; // Devuelve el usuario actual
@@ -35,7 +35,7 @@ function addCardEventListeners(cardDiv, isAdmin) {
     saveBtn.addEventListener("click", async (e) => {
       const propuestaId = saveBtn.dataset.id;
       try {
-        const response = await fetch(`/api/user/save/${propuestaId}`, {
+        const response = await fetch(`/api/users/save/${propuestaId}`, {
           method: "POST",
           credentials: "include",
         });

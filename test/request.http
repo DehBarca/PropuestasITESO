@@ -1,83 +1,196 @@
-// Obtener todas las propuestas
-GET http://127.0.0.1:8080/api/propuesta HTTP/1.1
+@baseUrl = http://localhost:3000
+@token = your-jwt-token-here
 
-###
-// Obtener propuesta por ID
-GET http://127.0.0.1:8080/api/propuesta/681ae97085c61b12c725c343 HTTP/1.1
+###############################################################################
+# AUTENTICACIÓN
+###############################################################################
 
-###
-// Añadir una propuesta
-POST http://127.0.0.1:8080/api/propuesta HTTP/1.1
+### Registro de usuario
+POST {{baseUrl}}/api/auth/registro HTTP/1.1
 Content-Type: application/json
 
 {
-    "title": "Test 3Propuesta",
-    "category": ["Tes3t"],
-    "descripcion": "Esto es una prueba",
-    "date": "2025-05-05",
-    "likes": 0,
-    "dislikes": 0,
-    "img": "https://via.placeholder.com/150",
-    "autor" : "681c1b5fdb318628c63e6eb5"
+  "user": "Test User",
+  "email": "test@test.com",
+  "password": "test123",
+  "role": "user"
 }
 
-###
-// Actualizar una propuesta por ID
-PUT http://127.0.0.1:8080/api/propuesta/681ae97085c61b12c725c343 HTTP/1.1
+### Login
+POST {{baseUrl}}/api/auth/login HTTP/1.1
 Content-Type: application/json
 
 {
-    "title": "Test Actualizado",
-    "category": ["Test Updated"],
-    "descripcion": "Esto es una prueba actualizada",
-    "likes": 1,
-    "dislikes": 0,
-    "img": "https://via.placeholder.com/150"
+  "email": "admin@test.com",
+  "password": "admin"
 }
 
-###
-// Eliminar una propuesta por ID
-DELETE http://127.0.0.1:8080/api/propuesta/681c3b58bfbf6c18470603bf HTTP/1.1
+### Logout
+POST {{baseUrl}}/api/auth/logout HTTP/1.1
 
-//-------------------------------------------- REQUEST PARA USUARIOS ---------------------------------------------------------------------------
+###############################################################################
+# PROPUESTAS
+###############################################################################
 
-###
+### Obtener todas las propuestas
+GET {{baseUrl}}/api/propuestas HTTP/1.1
 
-// Obtener todos los usuarios
-GET http://127.0.0.1:8080/api/user HTTP/1.1
+### Obtener todas las propuestas con paginación
+GET {{baseUrl}}/api/propuestas?page=1&limit=6 HTTP/1.1
 
-###
-// Obtener usuario por ID
-GET http://127.0.0.1:8080/api/user/681c1b5fdb318628c63e6eb5 HTTP/1.1
+### Obtener propuestas con búsqueda
+GET {{baseUrl}}/api/propuestas?search=Test HTTP/1.1
 
-###
-// Obtener usuario por email
-GET http://127.0.0.1:8080/api/user/email/test@test.com HTTP/1.1
+### Obtener propuestas por autor
+GET {{baseUrl}}/api/propuestas?autor=681c1b5fdb318628c63e6eb5 HTTP/1.1
 
-###
-// Crear nuevo usuario
-POST http://127.0.0.1:8080/api/user HTTP/1.1
+### Obtener propuesta por ID
+GET {{baseUrl}}/api/propuestas/681ae97085c61b12c725c343 HTTP/1.1
+
+### Crear una propuesta (requiere autenticación)
+POST {{baseUrl}}/api/propuestas HTTP/1.1
+Content-Type: application/json
+Cookie: jwt={{token}}
+
+{
+  "title": "Nueva Propuesta de Prueba",
+  "category": ["Tecnología", "Educación"],
+  "descripcion": "Esta es una propuesta de prueba con la nueva estructura",
+  "img": "https://via.placeholder.com/300",
+  "autor": "681c1b5fdb318628c63e6eb5"
+}
+
+### Actualizar una propuesta por ID (requiere autenticación)
+PUT {{baseUrl}}/api/propuestas/681ae97085c61b12c725c343 HTTP/1.1
+Content-Type: application/json
+Cookie: jwt={{token}}
+
+{
+  "title": "Propuesta Actualizada",
+  "category": ["Test Updated"],
+  "descripcion": "Descripción actualizada",
+  "img": "https://via.placeholder.com/300"
+}
+
+### Dar like a una propuesta (requiere autenticación)
+PUT {{baseUrl}}/api/propuestas/681ae97085c61b12c725c343/like HTTP/1.1
+Cookie: jwt={{token}}
+
+### Dar dislike a una propuesta (requiere autenticación)
+PUT {{baseUrl}}/api/propuestas/681ae97085c61b12c725c343/dislike HTTP/1.1
+Cookie: jwt={{token}}
+
+### Eliminar una propuesta por ID (requiere autenticación)
+DELETE {{baseUrl}}/api/propuestas/681c3b58bfbf6c18470603bf HTTP/1.1
+Cookie: jwt={{token}}
+
+###############################################################################
+# USUARIOS
+###############################################################################
+
+### Obtener todos los usuarios
+GET {{baseUrl}}/api/users HTTP/1.1
+
+### Obtener usuario autenticado (requiere autenticación)
+GET {{baseUrl}}/api/users/me HTTP/1.1
+Cookie: jwt={{token}}
+
+### Obtener usuario por ID
+GET {{baseUrl}}/api/users/681c1b5fdb318628c63e6eb5 HTTP/1.1
+
+### Obtener usuario por email
+GET {{baseUrl}}/api/users/email/test@test.com HTTP/1.1
+
+### Crear nuevo usuario
+POST {{baseUrl}}/api/users HTTP/1.1
 Content-Type: application/json
 
 {
-    "user": "Admin",
-    "role": "admin",
-    "email": "admin2@test.com",
-    "password": "admin"
+  "user": "Nuevo Usuario",
+  "role": "user",
+  "email": "nuevo@test.com",
+  "password": "password123"
 }
 
-###
-// Actualizar usuario por ID
-PUT http://127.0.0.1:8080/api/user/681c3c4e1152f6ad34137473 HTTP/1.1
+### Actualizar usuario por ID (requiere autenticación)
+PUT {{baseUrl}}/api/users/681c3c4e1152f6ad34137473 HTTP/1.1
 Content-Type: application/json
+Cookie: jwt={{token}}
 
 {
-    "user": "UpdatedUser",
-    "role": "admin",
-    "email": "admin@test.com",
-    "password": "admin"
+  "user": "Usuario Actualizado",
+  "role": "user",
+  "email": "actualizado@test.com"
 }
 
-###
-// Eliminar usuario por ID
-DELETE http://127.0.0.1:8080/api/user/68253bc8e1812e2bf2cf39fe HTTP/1.1
+### Guardar propuesta en favoritos (requiere autenticación)
+POST {{baseUrl}}/api/users/save/681ae97085c61b12c725c343 HTTP/1.1
+Cookie: jwt={{token}}
+
+### Obtener propuestas guardadas (requiere autenticación)
+GET {{baseUrl}}/api/users/saved HTTP/1.1
+Cookie: jwt={{token}}
+
+### Eliminar usuario por ID (requiere autenticación)
+DELETE {{baseUrl}}/api/users/68253bc8e1812e2bf2cf39fe HTTP/1.1
+Cookie: jwt={{token}}
+
+###############################################################################
+# COMENTARIOS
+###############################################################################
+
+### Obtener comentarios de una propuesta
+GET {{baseUrl}}/api/comentarios/propuesta/681ae97085c61b12c725c343 HTTP/1.1
+
+### Agregar comentario a una propuesta (requiere autenticación)
+POST {{baseUrl}}/api/comentarios/propuesta/681ae97085c61b12c725c343 HTTP/1.1
+Content-Type: application/json
+Cookie: jwt={{token}}
+
+{
+  "texto": "Este es un comentario de prueba"
+}
+
+### Obtener estadísticas de comentarios por usuario
+GET {{baseUrl}}/api/comentarios/estadisticas/681c1b5fdb318628c63e6eb5 HTTP/1.1
+
+### Eliminar comentario por ID (requiere autenticación)
+DELETE {{baseUrl}}/api/comentarios/682a1b3c4d5e6f7890123456 HTTP/1.1
+Cookie: jwt={{token}}
+
+###############################################################################
+# VISTAS HTML (para verificar que funcionan)
+###############################################################################
+
+### Página principal
+GET {{baseUrl}}/ HTTP/1.1
+
+### Login
+GET {{baseUrl}}/login.html HTTP/1.1
+
+### Registro
+GET {{baseUrl}}/registro.html HTTP/1.1
+
+### Home logueado
+GET {{baseUrl}}/HomeLoggedin.html HTTP/1.1
+
+### Admin
+GET {{baseUrl}}/home.admin.html HTTP/1.1
+
+### Perfil
+GET {{baseUrl}}/Profile.html HTTP/1.1
+
+### Likes
+GET {{baseUrl}}/Likes.html HTTP/1.1
+
+### Nueva propuesta
+GET {{baseUrl}}/nuevapropuesta.html HTTP/1.1
+
+### Editar propuesta
+GET {{baseUrl}}/editarpropuesta.html HTTP/1.1
+
+### Comentarios
+GET {{baseUrl}}/comentarios.html HTTP/1.1
+
+### Notificaciones
+GET {{baseUrl}}/notificaciones.html HTTP/1.1

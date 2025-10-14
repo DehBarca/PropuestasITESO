@@ -1,8 +1,8 @@
-import Config from "../config/config.js";
 import jwt from "jsonwebtoken";
+
 export const crearToken = (claims) => {
   try {
-    const token = jwt.sign(claims, Config.SECRET);
+    const token = jwt.sign(claims, process.env.SECRET);
     return token;
   } catch (error) {
     console.error("Error al firmar el jwt. Error: ", error);
@@ -12,7 +12,7 @@ export const crearToken = (claims) => {
 
 export const validarToken = (token) => {
   try {
-    return jwt.verify(token, Config.SECRET);
+    return jwt.verify(token, process.env.SECRET);
   } catch (error) {
     console.error("Error al válidar token. Error: ", error);
     return false;

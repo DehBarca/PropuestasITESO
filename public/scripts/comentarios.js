@@ -10,7 +10,7 @@ let currentUser = null;
 
 async function getCurrentUser() {
   try {
-    const res = await fetch("/api/user/me", { credentials: "include" });
+    const res = await fetch("/api/users/me", { credentials: "include" });
     const data = await res.json();
     if (data.success && data.user) {
       currentUser = data.user;
@@ -21,7 +21,7 @@ async function getCurrentUser() {
 }
 
 async function cargarPropuesta() {
-  const res = await fetch(`/api/propuesta/${propuestaId}`);
+  const res = await fetch(`/api/propuestas/${propuestaId}`);
   const propuesta = await res.json();
   propuestaDiv.innerHTML = `
     <div class="card mb-3">
@@ -57,7 +57,7 @@ async function cargarPropuesta() {
 }
 
 async function cargarComentarios() {
-  const res = await fetch(`/api/propuesta/${propuestaId}/comentarios`);
+  const res = await fetch(`/api/comentarios/propuesta/${propuestaId}`);
   const data = await res.json();
   if (!data.success) {
     chatDiv.innerHTML = `<div class="text-danger">Error al cargar comentarios</div>`;
@@ -92,7 +92,7 @@ async function cargarComentarios() {
       console.log("ID del comentario a eliminar:", comentarioId);
       if (confirm("¿Eliminar este comentario?")) {
         try {
-          const res = await fetch(`/api/comentario/${comentarioId}`, {
+          const res = await fetch(`/api/comentarios/${comentarioId}`, {
             method: "DELETE",
             credentials: "include",
           });
@@ -125,7 +125,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const texto = input.value.trim();
   if (!texto) return;
-  const res = await fetch(`/api/propuesta/${propuestaId}/comentarios`, {
+  const res = await fetch(`/api/comentarios/propuesta/${propuestaId}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
