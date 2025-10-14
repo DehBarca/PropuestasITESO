@@ -1,7 +1,7 @@
 // --- Personalización y redirección según rol ---
 document.addEventListener("DOMContentLoaded", async function () {
   try {
-    const res = await fetch("/api/user/me", { credentials: "include" });
+    const res = await fetch("/api/users/me", { credentials: "include" });
     const data = await res.json();
     if (!data.success || !data.user || !data.user.role) {
       window.location.href = "login.html";
@@ -31,7 +31,7 @@ document
     // Obtén el id del usuario autenticado
     let userId = null;
     try {
-      const resUser = await fetch("/api/user/me", { credentials: "include" });
+      const resUser = await fetch("/api/users/me", { credentials: "include" });
       const dataUser = await resUser.json();
       if (dataUser.success && dataUser.user && dataUser.user.id) {
         userId = dataUser.user.id;
@@ -58,7 +58,7 @@ document
     };
 
     try {
-      const res = await fetch(`/api/propuesta`, {
+      const res = await fetch(`/api/propuestas`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

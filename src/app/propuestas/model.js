@@ -1,35 +1,35 @@
-import mongoose from "mongoose";
+import { model, Schema, SchemaTypes } from "mongoose";
 
-const PropuestaSchema = new mongoose.Schema(
+const PropuestaSchema = new Schema(
   {
     title: {
-      type: String,
+      type: SchemaTypes.String,
       required: true,
     },
     category: [
       {
-        type: String,
+        type: SchemaTypes.String,
         required: true,
       },
     ],
     descripcion: {
-      type: String,
+      type: SchemaTypes.String,
       required: true,
     },
     likes: {
-      type: Number,
+      type: SchemaTypes.Number,
       default: 0,
     },
     dislikes: {
-      type: Number,
+      type: SchemaTypes.Number,
       default: 0,
     },
     img: {
-      type: String,
+      type: SchemaTypes.String,
       default: "https://via.placeholder.com/150",
     },
     autor: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: SchemaTypes.ObjectId,
       ref: "User",
       required: true,
     },
@@ -39,4 +39,4 @@ const PropuestaSchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.model("Propuesta", PropuestaSchema);
+export default model("Propuesta", PropuestaSchema);

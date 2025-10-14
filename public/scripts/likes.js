@@ -26,7 +26,7 @@ async function cargarLikes() {
       return;
     }
 
-    const response = await fetch(`/api/propuesta?userId=${userId}`, {
+    const response = await fetch(`/api/propuestas?userId=${userId}`, {
       method: "GET",
       credentials: "include",
     });
@@ -99,7 +99,7 @@ function crearCard(propuesta, onRemove) {
     }
 
     try {
-      const response = await fetch(`/api/user/save/${propuesta._id}`, {
+      const response = await fetch(`/api/users/save/${propuesta._id}`, {
         method: "POST",
         credentials: "include",
       });
@@ -123,7 +123,7 @@ function crearCard(propuesta, onRemove) {
 
 async function cargarGuardados() {
   try {
-    const response = await fetch(`/api/user/saved`, {
+    const response = await fetch(`/api/users/saved`, {
       credentials: "include",
     });
     if (!response.ok) {
@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
   try {
-    const res = await fetch(`/api/user/saved`, {
+    const res = await fetch(`/api/users/saved`, {
       credentials: "include",
     });
     if (!res.ok) {

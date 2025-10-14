@@ -7,7 +7,7 @@ let currentUser = null;
 // Obtén el usuario actual al cargar la página
 async function getCurrentUser() {
   try {
-    const res = await fetch("/api/user/me", { credentials: "include" });
+    const res = await fetch("/api/users/me", { credentials: "include" });
     const data = await res.json();
     if (data.success && data.user) {
       currentUser = data.user;
@@ -145,7 +145,7 @@ function addCardEventListeners(cardDiv, canEdit) {
     const button = e.currentTarget;
     button.disabled = true;
     try {
-      const response = await fetch(`/api/propuesta/${button.dataset.id}/like`, {
+      const response = await fetch(`/api/propuestas/${button.dataset.id}/like`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -190,7 +190,7 @@ function addCardEventListeners(cardDiv, canEdit) {
     button.disabled = true;
     try {
       const response = await fetch(
-        `/api/propuesta/${button.dataset.id}/dislike`,
+        `/api/propuestas/${button.dataset.id}/dislike`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -237,7 +237,7 @@ function addCardEventListeners(cardDiv, canEdit) {
       const button = e.currentTarget;
       const propuestaId = button.dataset.id;
       try {
-        const response = await fetch(`/api/user/save/${propuestaId}`, {
+        const response = await fetch(`/api/users/save/${propuestaId}`, {
           method: "POST",
           credentials: "include",
         });
@@ -312,7 +312,7 @@ async function handleEdit(e) {
   };
 
   try {
-    const response = await fetch(`/api/propuesta/${id}`, {
+    const response = await fetch(`/api/propuestas/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -346,7 +346,7 @@ async function handleDelete(e) {
 
   if (confirm("¿Estás seguro de que quieres eliminar esta propuesta?")) {
     try {
-      const response = await fetch(`/api/propuesta/${id}`, {
+      const response = await fetch(`/api/propuestas/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -379,7 +379,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cargarPropuestas = async (paginaActual = 1, searchTerm = "") => {
     try {
       const response = await fetch(
-        `/api/propuesta?page=${paginaActual}&limit=6&search=${encodeURIComponent(
+        `/api/propuestas?page=${paginaActual}&limit=6&search=${encodeURIComponent(
           searchTerm
         )}`,
         {

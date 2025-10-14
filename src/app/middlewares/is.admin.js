@@ -1,4 +1,5 @@
 import { request, response } from "express";
+import Status from "../interfaces/Status.js";
 
 export const isAdmin = (req = request, res = response, next) => {
   try {
@@ -6,14 +7,19 @@ export const isAdmin = (req = request, res = response, next) => {
 
     if (tipo !== "admin") {
       res
-        .status(401)
-        .send({ status: 401, error: "No tienes los permisos suficientes" });
+        .status(Status.UNAUTHORIZED)
+        .send({
+          status: Status.UNAUTHORIZED,
+          error: "No tienes los permisos suficientes",
+        });
       return;
     }
 
     next();
   } catch (error) {
     console.error("Error al validar tipo de usuario. Error: ", error);
-    res.status(500).send({ status: 500, error: error });
+    res
+      .status(Status.INTERNAL_ERROR)
+      .send({ status: Status.INTERNAL_ERROR, error: error });
   }
 };

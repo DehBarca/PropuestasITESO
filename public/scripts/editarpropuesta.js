@@ -8,7 +8,7 @@ const img = document.getElementById("img");
 const mensaje = document.getElementById("mensaje");
 
 async function cargarPropuesta() {
-  const res = await fetch(`/api/propuesta/${propuestaId}`);
+  const res = await fetch(`/api/propuestas/${propuestaId}`);
   const propuesta = await res.json();
   titulo.value = propuesta.title;
   descripcion.value = propuesta.descripcion;
@@ -24,7 +24,7 @@ document.getElementById("form-editar-propuesta").addEventListener("submit", asyn
     category: categoria.value.split(",").map((s) => s.trim()),
     img: img.value,
   };
-  const res = await fetch(`/api/propuesta/${propuestaId}`, {
+  const res = await fetch(`/api/propuestas/${propuestaId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     credentials: "include",

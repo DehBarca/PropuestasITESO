@@ -3,7 +3,7 @@ import jwtDecode from "https://cdn.jsdelivr.net/npm/jwt-decode/build/jwt-decode.
 async function cargarPerfil() {
   try {
     // 1. Obtener usuario autenticado
-    const res = await fetch("/api/user/me", { credentials: "include" });
+    const res = await fetch("/api/users/me", { credentials: "include" });
     const data = await res.json();
     if (data.success && data.user) {
       document.getElementById("userName").textContent =
@@ -12,7 +12,7 @@ async function cargarPerfil() {
 
       // 2. Obtener publicaciones del usuario
       const propuestasRes = await fetch(
-        `/api/propuesta?autor=${data.user.id}`,
+        `/api/propuestas?autor=${data.user.id}`,
         {
           credentials: "include",
         }
@@ -21,7 +21,7 @@ async function cargarPerfil() {
 
       // 3. Obtener número de comentarios en las propuestas del usuario
       const comentariosRes = await fetch(
-        `/api/propuesta/estadisticas/${data.user.id}/comentarios`,
+        `/api/propuestas/estadisticas/${data.user.id}/comentarios`,
         {
           credentials: "include",
         }
@@ -30,7 +30,7 @@ async function cargarPerfil() {
       const comentariosEnPropuestas = comentariosData.totalComentarios || 0;
 
       // 4. Obtener propuestas guardadas
-      const savedRes = await fetch("/api/user/saved", {
+      const savedRes = await fetch("/api/users/saved", {
         credentials: "include",
       });
       const savedData = await savedRes.json();

@@ -1,29 +1,28 @@
-import { Schema, model } from "mongoose";
-import { encriptar } from "../../utils/encrypt.js";
-import mongoose from "mongoose";
+import { Schema, model, SchemaTypes } from "mongoose";
+import { encriptar } from "../utils/encrypt.js";
 
 const UserSchema = new Schema({
   user: {
-    type: String,
+    type: SchemaTypes.String,
     required: true,
   },
   role: {
-    type: String,
+    type: SchemaTypes.String,
     enum: ["admin", "user"],
     default: "user",
   },
   email: {
-    type: String,
+    type: SchemaTypes.String,
     required: true,
     unique: true,
     lowercase: true,
     match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Ingrese un formato válido."],
   },
   password: {
-    type: String,
+    type: SchemaTypes.String,
     required: true,
   },
-  saved: [{ type: mongoose.Schema.Types.ObjectId, ref: "Propuesta" }],
+  saved: [{ type: SchemaTypes.ObjectId, ref: "Propuesta" }],
 });
 
 UserSchema.pre("save", async function (next) {
@@ -44,5 +43,4 @@ UserSchema.post("save", function (doc) {
   console.log("Se registro un nuevo usuario.");
 });
 
-const userModel = model("User", UserSchema);
-export const User = userModel;
+export const User = model("User", UserSchema);
