@@ -1,90 +1,116 @@
-function showHideLoader(show, hide) {
-  show.style.display = "block";
-  hide.style.display = "none";
-}
+import {
+  showMessage,
+  toggleElementVisibility,
+  isValidEmail,
+  isEmptyString,
+  API_ENDPOINTS,
+  REDIRECT_DELAY_MS,
+  fetchJSON,
+} from './utils.js';
 
-function showMessage(message, isError = false) {
-  const toast = document.createElement("div");
-  toast.className = `alert alert-${
-    isError ? "danger" : "success"
-  } position-fixed bottom-0 end-0 m-3`;
-  toast.textContent = message;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 3000);
-}
+// ============================================
+// CONSTANTS
+// ============================================
+const ERROR_MESSAGES = {
+  REQUIRED_FIELDS: 'Todos los campos son requeridos',
+  INVALID_EMAIL: 'Por favor ingrese un email válido',
+  REGISTRATION_ERROR: 'Error al registrarse',
+  SERVER_ERROR: 'Error al conectar con el servidor',
+};
 
-const registrarse = async (nombre, email, password) => {
+const SUCCESS_MESSAGES = {
+  REGISTRATION_SUCCESS: 'Registro exitoso',
+};
+
+const USER_ROLE = {
+  DEFAULT: 'user',
+};
+
+// ============================================
+// REGISTRATION LOGIC
+// ============================================
+async function performRegistration(nombre, email, password) {
   try {
-    const response = await fetch(`/api/users`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
+    const { response, data } = await fetchJSON(API_ENDPOINTS.USERS, {
+      method: 'POST',
       body: JSON.stringify({
         user: nombre,
         email: email.toLowerCase(),
         password: password,
-        role: "user",
+        role: USER_ROLE.DEFAULT,
       }),
     });
 
-    const data = await response.json();
-
     if (response.ok && data.success) {
-      showMessage("Registro exitoso", false);
+      showMessage(SUCCESS_MESSAGES.REGISTRATION_SUCCESS);
       setTimeout(() => {
-        // Cambiar redirección a login.html
-        window.location.href = "login.html";
-      }, 1500);
+        window.location.href = 'login.html';
+      }, REDIRECT_DELAY_MS);
     } else {
-      showMessage(data.message || "Error al registrarse", true);
+      showMessage(data.message || ERROR_MESSAGES.REGISTRATION_ERROR, true);
     }
   } catch (error) {
-    console.error("Error:", error);
-    showMessage("Error al conectar con el servidor", true);
+    console.error('Registration error:', error);
+    showMessage(ERROR_MESSAGES.SERVER_ERROR, true);
   }
-};
+}
 
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("formRegistro");
-  const loader = document.getElementById("loader");
-
-  if (form) {
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      // Get form values
-      const nombre = form.elements["nombre"].value.trim();
-      const email = form.elements["email"].value.trim();
-      const password = form.elements["password"].value;
-
-      // Basic validation
-      if (!nombre || !email || !password) {
-        showMessage("Todos los campos son requeridos", true);
-        return;
-      }
-
-      // Validate email format
-      if (!email.includes("@")) {
-        showMessage("Email inválido", true);
-        return;
-      }
-
-      // Show loader
-      if (loader) loader.style.display = "block";
-      form.style.display = "none";
-
-      try {
-        await registrarse(nombre, email, password);
-      } catch (error) {
-        console.error("Error:", error);
-        showMessage("Error al procesar el registro", true);
-      } finally {
-        // Hide loader
-        if (loader) loader.style.display = "none";
-        form.style.display = "block";
-      }
-    });
+// ============================================
+// VALIDATION
+// ============================================
+function validateRegistrationForm(nombre, email, password) {
+  if (isEmptyString(nombre) || isEmptyString(email) || isEmptyString(password)) {
+    showMessage(ERROR_MESSAGES.REQUIRED_FIELDS, true);
+    return false;
   }
+
+  if (!isValidEmail(email)) {
+    showMessage(ERROR_MESSAGES.INVALID_EMAIL, true);
+    return false;
+  }
+
+  return true;
+}
+
+// ============================================
+// EVENT HANDLERS
+// ============================================
+async function handleRegistrationSubmit(event, form, loader) {
+  event.preventDefault();
+
+  const nombre = form.elements['nombre'].value.trim();
+  const email = form.elements['email'].value.trim();
+  const password = form.elements['password'].value;
+
+  if (!validateRegistrationForm(nombre, email, password)) {
+    return;
+  }
+
+  toggleElementVisibility(loader, form);
+
+  try {
+    await performRegistration(nombre, email, password);
+  } catch (error) {
+    console.error('Error processing registration:', error);
+    showMessage(ERROR_MESSAGES.REGISTRATION_ERROR, true);
+  } finally {
+    toggleElementVisibility(form, loader);
+  }
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('formRegistro');
+  const loader = document.getElementById('loader');
+
+  if (!form) {
+    console.error('Registration form not found');
+    return;
+  }
+
+  form.addEventListener('submit', (event) => {
+    handleRegistrationSubmit(event, form, loader);
+  });
 });
