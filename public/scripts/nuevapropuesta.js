@@ -1,86 +1,181 @@
-// --- Personalización y redirección según rol ---
-document.addEventListener("DOMContentLoaded", async function () {
+import {
+  showMessage,
+  getCurrentUser,
+  redirectToLogin,
+  API_ENDPOINTS,
+  REDIRECT_DELAY_MS,
+  isEmptyString,
+  fetchJSON,
+} from './utils.js';
+
+// ============================================
+// CONSTANTS
+// ============================================
+const ERROR_MESSAGES = {
+  NOT_AUTHENTICATED: 'No autenticado',
+  CREATE_ERROR: 'No se pudo crear la propuesta',
+  NETWORK_ERROR: 'Error de red o servidor',
+  REQUIRED_FIELDS: 'Todos los campos son requeridos',
+};
+
+const SUCCESS_MESSAGES = {
+  CREATE_SUCCESS: '¡Propuesta creada exitosamente!',
+};
+
+const USER_ROLES = {
+  ADMIN: 'admin',
+  USER: 'user',
+};
+
+const ROLE_ICONS = {
+  [USER_ROLES.ADMIN]: '<i class="bi bi-shield-check"></i> Admin',
+  [USER_ROLES.USER]: '<i class="bi bi-person"></i> Usuario',
+};
+
+// ============================================
+// DOM ELEMENTS
+// ============================================
+let form = null;
+let mensajeDiv = null;
+
+// ============================================
+// USER ROLE DISPLAY
+// ============================================
+function displayUserRole(role) {
+  const roleSpan = document.querySelector('.navbar .text-light');
+  if (roleSpan && ROLE_ICONS[role]) {
+    roleSpan.innerHTML = ROLE_ICONS[role];
+  }
+}
+
+async function checkUserAuthentication() {
   try {
-    const res = await fetch("/api/users/me", { credentials: "include" });
-    const data = await res.json();
-    if (!data.success || !data.user || !data.user.role) {
-      window.location.href = "login.html";
-      return;
+    const user = await getCurrentUser();
+    
+    if (!user || !user.role) {
+      redirectToLogin();
+      return null;
     }
-    const roleSpan = document.querySelector(".navbar .text-light");
-    if (data.user.role === "admin") {
-      if (roleSpan)
-        roleSpan.innerHTML = '<i class="bi bi-shield-check"></i> Admin';
-    } else if (data.user.role === "user") {
-      if (roleSpan) roleSpan.innerHTML = '<i class="bi bi-person"></i> Usuario';
-      // NO redirijas aquí, permite que el usuario use la página
+
+    displayUserRole(user.role);
+    return user;
+  } catch (error) {
+    console.error('Authentication error:', error);
+    redirectToLogin();
+    return null;
+  }
+}
+
+// ============================================
+// FORM VALIDATION
+// ============================================
+function validatePropuestaForm(formData) {
+  if (isEmptyString(formData.title)) {
+    displayMessage('El título es requerido', true);
+    return false;
+  }
+
+  if (isEmptyString(formData.descripcion)) {
+    displayMessage('La descripción es requerida', true);
+    return false;
+  }
+
+  if (isEmptyString(formData.category)) {
+    displayMessage('La categoría es requerida', true);
+    return false;
+  }
+
+  return true;
+}
+
+// ============================================
+// PROPUESTA CREATION
+// ============================================
+function getFormData(userId) {
+  const title = document.getElementById('titulo').value.trim();
+  const descripcion = document.getElementById('descripcion').value.trim();
+  const category = document.getElementById('categoria').value.trim();
+  const img = document.getElementById('img').value.trim();
+
+  return {
+    title,
+    descripcion,
+    category: [category],
+    img: img || undefined,
+    autor: userId,
+  };
+}
+
+function displayMessage(message, isError = false) {
+  const alertType = isError ? 'danger' : 'success';
+  mensajeDiv.innerHTML = `<div class="alert alert-${alertType}">${message}</div>`;
+}
+
+async function createPropuesta(propuestaData) {
+  try {
+    const { response, data } = await fetchJSON(API_ENDPOINTS.PROPUESTAS, {
+      method: 'POST',
+      body: JSON.stringify(propuestaData),
+    });
+
+    if (response.ok && data) {
+      displayMessage(SUCCESS_MESSAGES.CREATE_SUCCESS);
+      setTimeout(() => {
+        window.location.href = 'HomeLoggedin.html';
+      }, REDIRECT_DELAY_MS);
     } else {
-      window.location.href = "login.html";
+      displayMessage(data.message || ERROR_MESSAGES.CREATE_ERROR, true);
     }
   } catch (error) {
-    window.location.href = "login.html";
+    console.error('Error creating propuesta:', error);
+    displayMessage(ERROR_MESSAGES.NETWORK_ERROR, true);
   }
-});
+}
 
-// --- Lógica para crear propuesta (deja esto si ya lo tienes) ---
-document
-  .getElementById("form-nueva-propuesta")
-  .addEventListener("submit", async (e) => {
-    e.preventDefault();
+// ============================================
+// EVENT HANDLERS
+// ============================================
+async function handleFormSubmit(event) {
+  event.preventDefault();
 
-    // Obtén el id del usuario autenticado
-    let userId = null;
-    try {
-      const resUser = await fetch("/api/users/me", { credentials: "include" });
-      const dataUser = await resUser.json();
-      if (dataUser.success && dataUser.user && dataUser.user.id) {
-        userId = dataUser.user.id;
-      } else {
-        throw new Error("No autenticado");
-      }
-    } catch (error) {
-      document.getElementById("mensaje").innerHTML =
-        '<div class="alert alert-danger">No autenticado.</div>';
-      return;
-    }
+  const user = await getCurrentUser();
+  
+  if (!user || !user.id) {
+    displayMessage(ERROR_MESSAGES.NOT_AUTHENTICATED, true);
+    return;
+  }
 
-    const title = document.getElementById("titulo").value;
-    const descripcion = document.getElementById("descripcion").value;
-    const category = document.getElementById("categoria").value;
-    const img = document.getElementById("img").value.trim();
+  const formData = getFormData(user.id);
 
-    const propuesta = {
-      title,
-      descripcion,
-      category: [category],
-      img: img || undefined, // No envíes string vacío
-      autor: userId,
-    };
+  if (!validatePropuestaForm(formData)) {
+    return;
+  }
 
-    try {
-      const res = await fetch(`/api/propuestas`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(propuesta),
-      });
-      const data = await res.json();
-      const mensaje = document.getElementById("mensaje");
-      if (res.ok && data) {
-        mensaje.innerHTML = `<div class="alert alert-success">¡Propuesta creada exitosamente!</div>`;
-        setTimeout(() => {
-          window.location.href = "HomeLoggedin.html";
-        }, 1500);
-      } else {
-        mensaje.innerHTML = `<div class="alert alert-danger">Error: ${
-          data.message || "No se pudo crear la propuesta."
-        }</div>`;
-      }
-    } catch (error) {
-      document.getElementById(
-        "mensaje"
-      ).innerHTML = `<div class="alert alert-danger">Error de red o servidor.</div>`;
-    }
-  });
+  await createPropuesta(formData);
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+function initializeDOMElements() {
+  form = document.getElementById('form-nueva-propuesta');
+  mensajeDiv = document.getElementById('mensaje');
+  return form && mensajeDiv;
+}
+
+async function initializeNuevaPropuestaPage() {
+  if (!initializeDOMElements()) {
+    console.error('Required DOM elements not found');
+    return;
+  }
+
+  const user = await checkUserAuthentication();
+  
+  if (!user) {
+    return;
+  }
+
+  form.addEventListener('submit', handleFormSubmit);
+}
+
+document.addEventListener('DOMContentLoaded', initializeNuevaPropuestaPage);

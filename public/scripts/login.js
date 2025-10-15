@@ -1,77 +1,108 @@
-function showHideLoader(show, hide) {
-  show.style.display = "block";
-  hide.style.display = "none";
-}
+import {
+  showMessage,
+  showLoader,
+  hideLoader,
+  toggleElementVisibility,
+  isValidEmail,
+  isEmptyString,
+  API_ENDPOINTS,
+  REDIRECT_DELAY_MS,
+  fetchJSON,
+} from './utils.js';
 
-function showMessage(message, isError = false) {
-  const toast = document.createElement("div");
-  toast.className = `alert alert-${
-    isError ? "danger" : "success"
-  } position-fixed bottom-0 end-0 m-3`;
-  toast.textContent = message;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 3000);
-}
+// ============================================
+// CONSTANTS
+// ============================================
+const ERROR_MESSAGES = {
+  REQUIRED_FIELDS: 'Todos los campos son requeridos',
+  INVALID_EMAIL: 'Por favor ingrese un email válido',
+  LOGIN_ERROR: 'Error al iniciar sesión',
+  SERVER_ERROR: 'Error al conectar con el servidor',
+};
 
-const login = async (email, password) => {
+const SUCCESS_MESSAGES = {
+  LOGIN_SUCCESS: 'Inicio de sesión exitoso',
+};
+
+// ============================================
+// LOGIN LOGIC
+// ============================================
+async function performLogin(email, password) {
   try {
-    const response = await fetch(`/api/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
+    const { response, data } = await fetchJSON(API_ENDPOINTS.AUTH_LOGIN, {
+      method: 'POST',
       body: JSON.stringify({ email, password }),
     });
 
-    const data = await response.json();
-
     if (response.ok && data.success) {
-      showMessage("Inicio de sesión exitoso", false);
+      showMessage(SUCCESS_MESSAGES.LOGIN_SUCCESS);
       setTimeout(() => {
-        window.location.href = "/HomeLoggedin.html";
-      }, 1500);
+        window.location.href = '/HomeLoggedin.html';
+      }, REDIRECT_DELAY_MS);
     } else {
-      showMessage(data.message || "Error al iniciar sesión", true);
+      showMessage(data.message || ERROR_MESSAGES.LOGIN_ERROR, true);
     }
   } catch (error) {
-    console.error("Error:", error);
-    showMessage(error.message || "Error al conectar con el servidor", true);
+    console.error('Login error:', error);
+    showMessage(ERROR_MESSAGES.SERVER_ERROR, true);
   }
-};
+}
 
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("formLogin");
-  const loader = document.getElementById("loader");
+// ============================================
+// VALIDATION
+// ============================================
+function validateLoginForm(email, password) {
+  if (isEmptyString(email) || isEmptyString(password)) {
+    showMessage(ERROR_MESSAGES.REQUIRED_FIELDS, true);
+    return false;
+  }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const email = form.elements["email"].value.trim();
-    const password = form.elements["password"].value;
+  if (!isValidEmail(email)) {
+    showMessage(ERROR_MESSAGES.INVALID_EMAIL, true);
+    return false;
+  }
 
-    // Basic validation
-    if (!email || !password) {
-      showMessage("Todos los campos son requeridos", true);
-      return;
-    }
+  return true;
+}
 
-    // Email validation
-    if (!email.includes("@")) {
-      showMessage("Email inválido", true);
-      return;
-    }
+// ============================================
+// EVENT HANDLERS
+// ============================================
+async function handleLoginSubmit(event, form, loader) {
+  event.preventDefault();
 
-    if (loader) loader.style.display = "block";
-    form.style.display = "none";
+  const email = form.elements['email'].value.trim();
+  const password = form.elements['password'].value;
 
-    try {
-      await login(email, password);
-    } catch (error) {
-      console.error("Error:", error);
-      showMessage("Error al procesar el inicio de sesión", true);
-    } finally {
-      if (loader) loader.style.display = "none";
-      form.style.display = "block";
-    }
+  if (!validateLoginForm(email, password)) {
+    return;
+  }
+
+  toggleElementVisibility(loader, form);
+
+  try {
+    await performLogin(email, password);
+  } catch (error) {
+    console.error('Error processing login:', error);
+    showMessage(ERROR_MESSAGES.LOGIN_ERROR, true);
+  } finally {
+    toggleElementVisibility(form, loader);
+  }
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('formLogin');
+  const loader = document.getElementById('loader');
+
+  if (!form) {
+    console.error('Login form not found');
+    return;
+  }
+
+  form.addEventListener('submit', (event) => {
+    handleLoginSubmit(event, form, loader);
   });
 });
